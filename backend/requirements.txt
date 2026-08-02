@@ -1,0 +1,34 @@
+# Core
+Django==5.1.4
+djangorestframework==3.15.2
+django-environ==0.11.2
+django-cors-headers==4.6.0
+
+# Banco (Supabase Postgres via Connection Pooler)
+psycopg[binary]==3.2.3
+
+# Auth (validação do JWT do Supabase)
+PyJWT==2.10.1
+cryptography==44.0.0
+
+# Processamento de dados (importação de microdados)
+pandas==2.2.3
+openpyxl==3.1.5
+
+# Tarefas assíncronas
+celery==5.4.0
+redis==5.2.1
+
+# Exportação
+reportlab==4.2.5
+XlsxWriter==3.2.0
+
+# Produção
+gunicorn==23.0.0
+whitenoise==6.8.2
+
+# Testes
+pytest==8.3.4
+pytest-django==4.9.0
+pytest-cov==6.0.0
+factory-boy==3.3.1
