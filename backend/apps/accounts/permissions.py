@@ -19,28 +19,39 @@ from .models import Membership
 # Nível de acesso por módulo e papel, direto da tabela de "Papéis e
 # permissões" do CLAUDE.md. "none" bloqueia; os demais valores são
 # comparados por ordem (ver _LEVEL_ORDER), não por igualdade de string.
+#
+# "collection" cobre o que a tabela chama de "coletar"/"ver progresso":
+# ações de campo (responder, ver progresso da coleta). "collection_import"
+# é um recorte mais estrito dentro do mesmo módulo 2, para a ação
+# "importar" — a tabela lista "importar" só para analista (e "total" para
+# admin), e "coletar" só para pesquisador; são capacidades diferentes, não
+# dois pontos da mesma escala, por isso viraram chaves separadas.
 ROLE_MODULE_ACCESS = {
     Membership.Role.ADMIN: {
         "questionnaire": "full",
         "collection": "full",
+        "collection_import": "full",
         "data_management": "full",
         "analytics": "full",
     },
     Membership.Role.ANALISTA: {
         "questionnaire": "write",
         "collection": "write",
+        "collection_import": "write",
         "data_management": "write",
         "analytics": "write",
     },
     Membership.Role.PESQUISADOR: {
         "questionnaire": "read",
         "collection": "write",
+        "collection_import": "none",
         "data_management": "none",
         "analytics": "none",
     },
     Membership.Role.CLIENTE: {
         "questionnaire": "read",
         "collection": "read",
+        "collection_import": "none",
         "data_management": "none",
         "analytics": "read",
     },

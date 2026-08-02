@@ -12,6 +12,11 @@ if not CORS_ALLOWED_ORIGINS:
     raise ImproperlyConfigured("CORS_ALLOWED_ORIGINS precisa estar definido em produção.")
 if SECRET_KEY == "inseguro-trocar-antes-de-produção":
     raise ImproperlyConfigured("DJANGO_SECRET_KEY precisa estar definido em produção.")
+if DB_SSLMODE not in VALID_DB_SSLMODES:
+    raise ImproperlyConfigured(
+        f"DB_SSLMODE={DB_SSLMODE!r} não é seguro para produção. "
+        f"Use um de: {', '.join(sorted(VALID_DB_SSLMODES))}."
+    )
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 

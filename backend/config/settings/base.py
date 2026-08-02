@@ -77,6 +77,9 @@ AUTH_USER_MODEL = "accounts.User"
 # Banco: Supabase Postgres via Connection Pooler (porta 6543).
 # CONN_MAX_AGE=0 é obrigatório com o pooler (modo transaction), que não
 # suporta conexões persistentes do lado do Django.
+VALID_DB_SSLMODES = {"require", "verify-ca", "verify-full"}
+DB_SSLMODE = env("DB_SSLMODE", default="require")
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
@@ -86,8 +89,13 @@ DATABASES = {
         "HOST": env("DB_HOST", default=""),
         "PORT": env("DB_PORT", default="6543"),
         "CONN_MAX_AGE": 0,
+        # O pooler do Supabase roda em modo transaction (pgbouncer), que não
+        # suporta cursor do lado do servidor — sem isso, queries com
+        # .iterator() ou streaming de resultado grande podem falhar ou
+        # devolver dado inconsistente (ver CLAUDE.md > "Ambiente de banco").
+        "DISABLE_SERVER_SIDE_CURSORS": True,
         "OPTIONS": {
-            "sslmode": env("DB_SSLMODE", default="require"),
+            "sslmode": DB_SSLMODE,
         },
     }
 }
@@ -138,6 +146,9 @@ SUPABASE_SERVICE_ROLE_KEY = env("SUPABASE_SERVICE_ROLE_KEY", default="")
 # Decisão pendente (CLAUDE.md > Decisões pendentes): HS256 simétrico vs
 # JWKS assimétrico. apps/accounts/authentication.py hoje assume HS256.
 SUPABASE_JWT_SECRET = env("SUPABASE_JWT_SECRET", default="")
+# Formato: https://<project-ref>.supabase.co/auth/v1 — claim "iss" do JWT
+# do Supabase Auth, validado em apps/accounts/authentication.py.
+SUPABASE_JWT_ISSUER = env("SUPABASE_JWT_ISSUER", default="")
 
 # Celery + Redis
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://localhost:6379/0")
@@ -163,3 +174,13 @@ DEFAULT_FROM_EMAIL = env("EMAIL_FROM", default=EMAIL_HOST_USER)
 # "Documento"). Ajustar client_max_body_size do Nginx do mesmo tamanho.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
+
+# Importação de microdado (CSV/XLSX) — arquivo bem maior que um anexo de
+# Documento, por isso tem limite próprio (ver CLAUDE.md > Módulo 2 >
+# "Importação de arquivo").
+IMPORT_MAX_FILE_SIZE_MB = env.int("IMPORT_MAX_FILE_SIZE_MB", default=50)
+IMPORT_MAX_COLUMNS = env.int("IMPORT_MAX_COLUMNS", default=500)
+
+# Recorte com n abaixo disso exibe aviso de baixa representatividade (ver
+# CLAUDE.md > "Regras estatísticas obrigatórias" #5, padrão 30).
+ANALYTICS_MIN_REPRESENTATIVE_SAMPLE = env.int("ANALYTICS_MIN_REPRESENTATIVE_SAMPLE", default=30)

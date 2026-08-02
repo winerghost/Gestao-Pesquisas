@@ -10,12 +10,8 @@ class SupabaseJWTAuthentication(authentication.BaseAuthentication):
     Valida o JWT emitido pelo Supabase Auth (header `Authorization: Bearer <token>`)
     e projeta (get_or_create) o usuário correspondente no banco local.
 
-    ATENÇÃO — decisão pendente (ver CLAUDE.md > "Decisões pendentes: Chaves
-    do Supabase, HS256 ou JWKS?"): esta implementação assume HS256 simétrico
-    com SUPABASE_JWT_SECRET, que é o formato hoje presente no .env do
-    projeto. Se o Supabase do projeto migrar para chave assimétrica (JWKS),
-    o método `_decode` precisa trocar para verificação por chave pública
-    (ex: usando um JWKS client), e o segredo simétrico deixa de ser usado.
+    HS256 simétrico com SUPABASE_JWT_SECRET (ver CLAUDE.md > "Decisões de
+    arquitetura já fechadas") — decisão fechada, não JWKS.
     """
 
     keyword = "Bearer"
@@ -51,7 +47,8 @@ class SupabaseJWTAuthentication(authentication.BaseAuthentication):
                 settings.SUPABASE_JWT_SECRET,
                 algorithms=["HS256"],
                 audience="authenticated",
-                options={"require": ["exp", "sub"]},
+                issuer=settings.SUPABASE_JWT_ISSUER,
+                options={"require": ["exp", "sub", "iss"]},
             )
         except jwt.ExpiredSignatureError:
             raise exceptions.AuthenticationFailed("Token expirado.")
